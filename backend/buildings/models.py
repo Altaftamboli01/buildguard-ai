@@ -55,3 +55,52 @@ class Building(models.Model):
 
     def __str__(self):
         return self.name
+
+
+
+class BuildingMembership(models.Model):
+
+    class MembershipRole(models.TextChoices):
+        INSPECTOR = 'INSPECTOR', 'Inspector'
+        CONTRACTOR = 'CONTRACTOR', 'Contractor'
+
+    class Status(models.TextChoices):
+        ACTIVE = 'ACTIVE', 'Active'
+        INACTIVE = 'INACTIVE', 'Inactive'
+
+    building = models.ForeignKey(
+        Building,
+        on_delete=models.CASCADE,
+        related_name='memberships'
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='building_memberships'
+    )
+
+    role = models.CharField(
+        max_length=20,
+        choices=MembershipRole.choices
+    )
+
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.ACTIVE
+    )
+
+    assigned_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['building', 'user'],
+                name='unique_building_member'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.building.name}"
+

@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'rest_framework.authtoken',
     'buildings',
+    'inspections',
 ]
 
 MIDDLEWARE = [

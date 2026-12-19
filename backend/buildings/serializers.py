@@ -47,3 +47,47 @@ class BuildingSerializer(serializers.ModelSerializer):
             )
 
         return value
+
+
+
+
+
+from accounts.models import User
+from .models import BuildingMembership
+
+
+class BuildingMembershipSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = BuildingMembership
+        fields = [
+            'id',
+            'building',
+            'user',
+            'role',
+            'status',
+            'assigned_at',
+        ]
+        read_only_fields = ['id', 'assigned_at']
+
+    def validate(self, attrs):
+        user = attrs['user']
+        role = attrs['role']
+
+        if not user.is_active:
+            raise serializers.ValidationError(
+                "This user account is inactive."
+            )
+
+        if user.approval_status != User.ApprovalStatus.APPROVED:
+            raise serializers.ValidationError(
+                "This user is not approved."
+            )
+
+        if user.role != role:
+            raise serializers.ValidationError(
+                "Assignment role does not match the user's actual role."
+            )
+
+        return attrs
+

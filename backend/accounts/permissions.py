@@ -63,3 +63,24 @@ class IsBuildingOwner(BasePermission):
             and user.role == User.Role.BUILDING_OWNER
             and user.approval_status == User.ApprovalStatus.APPROVED
         )
+
+
+
+class CanManageBuildingAssignments(BasePermission):
+    def has_permission(self, request, view):
+        user = request.user
+
+        return (
+            user.is_authenticated
+            and user.is_active
+            and user.approval_status == User.ApprovalStatus.APPROVED
+            and (
+                user.is_superuser
+                or user.is_staff
+                or user.role in [
+                    User.Role.ADMIN,
+                    User.Role.BUILDING_OWNER,
+                ]
+            )
+        )
+
